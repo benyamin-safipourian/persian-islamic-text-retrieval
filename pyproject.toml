@@ -1,0 +1,16 @@
+[project]
+name = "persian-islamic-text-retrieval"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.139.2",
+    "hazm>=0.12.1",
+    "pandas>=3.0.5",
+    "pyyaml>=6.0.3",
+    "qdrant-client>=1.18.0",
+    "sentence-transformers>=5.6.1",
+    "tqdm>=4.69.0",
+    "uvicorn>=0.51.0",
+]
