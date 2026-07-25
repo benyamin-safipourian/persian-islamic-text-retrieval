@@ -3,7 +3,7 @@ from typing import Optional
 
 @dataclass
 class ChunkRecord:
-    ckunk_id: str
+    chunk_id: str
     author_id: str
     author_name: str
     book_id: str # for grouping and filter

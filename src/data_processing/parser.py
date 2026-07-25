@@ -1,0 +1,78 @@
+from typing import List
+from pathlib import Path
+from .schema import ChunkRecord
+
+class OpenITIParser:
+    def __init__(self , raw_data_dir: str , output_dir: str):
+        self.raw_data_dir = Path(raw_data_dir)
+        self.output_dir = Path(output_dir)
+
+    def discover_text_files(self) -> List[Path]:
+        text_files = []
+
+        for path in self.raw_data_dir.rglob("*"):
+            if not path.is_file():
+                continue
+
+            if path.suffix.lower() in {".yml", ".md"}:
+                continue
+
+            text_files.append(path)
+
+        return sorted(text_files)
+
+
+    def load_meta_data(self , text_file: Path) -> dict:
+        return {}
+
+    def extract_raw_text(self , text_file: Path) -> str:
+        try:
+            return text_file.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            return text_file.read_text(encoding="utf-8", errors="replace")
+
+    def clean_text(self , raw_text: str) -> str:
+        return raw_text
+    
+    def normalize_text(self, text: str) -> str:
+        return text
+
+    def chunk_text(self , text: str) -> List[str]:
+        return [text] if text else []
+    
+    def build_records(self , text_file: Path) -> List[ChunkRecord]:
+        metadata = self.load_meta_data(text_file)
+
+        raw_text = self.extract_raw_text(text_file)
+        clean_text = self.clean_text(raw_text)
+        normalized_text = self.normalize_text(clean_text)
+        chunks = self.chunk_text(normalized_text)
+
+        records = []
+
+        for ix , chunk in  enumerate(chunks):
+            record = ChunkRecord(
+                chunk_id=f"{text_file.stem}_{ix}",
+                author_id=metadata.get("author_id" , ""),
+                author_name=metadata.get("author_name" , ""),
+                book_id=metadata.get("book_id" , text_file.stem),
+                book_title=metadata.get("book_title" , text_file.stem),
+                version_id=metadata.get("version_id" , text_file.stem),
+                source_path=str(text_file),
+                chunk_index=ix,
+                text=chunk,
+                raw_text=raw_text,
+                section_title=None,
+                page_ref=None,
+                language_hint=metadata.get("language_hint"),
+                genre_hint=metadata.get("genre_hint"),
+            )
+            records.append(record)
+        
+        return records
+    def save_records(self, records: list[ChunkRecord]) -> None:
+        pass
+    
+    def run(self) -> List[ChunkRecord]:
+        return []
+        
