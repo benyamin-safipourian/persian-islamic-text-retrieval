@@ -5,8 +5,5 @@ parser = OpenITIParser(
     output_dir="data/processed"
 )
 
-files = parser.discover_text_files()
-records = parser.build_records(files[0])
-
-print("num records:", len(records))
-print(records[0])
+records = parser.run()
+print(len(records))

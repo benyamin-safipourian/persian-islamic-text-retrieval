@@ -1,6 +1,8 @@
 from typing import List
 from pathlib import Path
 from .schema import ChunkRecord
+import json
+from dataclasses import asdict
 
 class OpenITIParser:
     def __init__(self , raw_data_dir: str , output_dir: str):
@@ -70,9 +72,33 @@ class OpenITIParser:
             records.append(record)
         
         return records
+
     def save_records(self, records: list[ChunkRecord]) -> None:
-        pass
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        output_file = self.output_dir / "chunk_records.jsonl"
+
+        with output_file.open("w", encoding="utf-8") as f:
+            for record in records:
+                f.write(json.dumps(asdict(record), ensure_ascii=False) + "\n")
+    
     
     def run(self) -> List[ChunkRecord]:
-        return []
+        text_files = self.discover_text_files()
+        all_records = []
+
+        print(f"Discovered {len(text_files)} text files.")
+
+        for text_file in text_files:
+            try:
+                records = self.build_records(text_file)
+                all_records.extend(records)
+            except Exception as e:
+                print(f"Error processing {text_file}: {e}")
+
+        print(f"Built {len(all_records)} total records.")
+        self.save_records(all_records)
+        print("Saved records successfully.")
+
+        return all_records
+
         
