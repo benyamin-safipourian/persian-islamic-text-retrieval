@@ -13,10 +13,37 @@ PLACEHOLDER_MARKERS = {
     "تاريخ", "مصدر", "unkown", "unknown",
     }
 
+POETRY_WORKS = {
+    "Diwan",
+    "Mathnawi",
+}
+
+PROSE_WORKS = {
+    "Masalik",
+    "MajalisSabica",
+    "AkhlaqMuhtashami",
+}
+
+def extract_work_name(stem: str) -> str:
+    parts = stem.split(".")
+    return parts[1] if len(parts) > 1 else ""
+
+def get_strategy(stem: str) -> str:
+    work = extract_work_name(stem)
+    if work in POETRY_WORKS:
+        return "poetry"
+    if work in PROSE_WORKS:
+        return "prose"
+    raise ValueError(f"Unknown work type for classification: {work} (stem={stem})")
+
+
+
 class OpenITIParser:
     def __init__(self , raw_data_dir: str , output_dir: str):
         self.raw_data_dir = Path(raw_data_dir)
         self.output_dir = Path(output_dir)
+
+
 
     def discover_text_files(self) -> List[Path]:
         text_files = []
@@ -33,11 +60,15 @@ class OpenITIParser:
         return sorted(text_files)
 
 
+
+
     def _is_placeholder(self, value: str) -> bool:
         v = value.strip()
         if not v or v in {".", "-", "–", "—"}:
             return True
         return any(marker.lower() in v.lower() for marker in PLACEHOLDER_MARKERS)
+
+
 
     def _parse_yml(self, yml_path: Path) -> dict:
         if not yml_path.exists():
@@ -50,6 +81,8 @@ class OpenITIParser:
             k: v for k, v in raw.items()
             if isinstance(v, str) and not self._is_placeholder(v)
         }
+
+
 
 
     def load_meta_data(self, text_file: Path) -> dict:
@@ -88,28 +121,48 @@ class OpenITIParser:
             if k not in {"author_name_ar","author_name","title_ar","title","language","lang","RELATED","related"}},
         }
 
+
+
     def extract_raw_text(self , text_file: Path) -> str:
         try:
             return text_file.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             return text_file.read_text(encoding="utf-8", errors="replace")
 
+
+
     def clean_text(self , raw_text: str) -> str:
         return raw_text
     
+
+
     def normalize_text(self, text: str) -> str:
         return text
 
-    def chunk_text(self , text: str) -> List[str]:
+
+
+    def chunk_poetry(self, text: str) -> List[str]:
+        return [text] if text else []
+
+
+
+    def chunk_prose(self, text: str) -> List[str]:
         return [text] if text else []
     
+
+
     def build_records(self , text_file: Path) -> List[ChunkRecord]:
         metadata = self.load_meta_data(text_file)
+        strategy = get_strategy(text_file.stem)
 
         raw_text = self.extract_raw_text(text_file)
         clean_text = self.clean_text(raw_text)
         normalized_text = self.normalize_text(clean_text)
-        chunks = self.chunk_text(normalized_text)
+        if strategy == "poetry":
+            chunks = self.chunk_poetry(normalized_text)
+        else:
+            chunks = self.chunk_prose(normalized_text)
+
 
         records = []
 
