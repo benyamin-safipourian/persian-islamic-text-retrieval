@@ -3,6 +3,15 @@ from pathlib import Path
 from .schema import ChunkRecord
 import json
 from dataclasses import asdict
+import re
+import yaml
+import string
+
+PLACEHOLDER_MARKERS = {
+    "fulān", "permalink", "src@", "kitāb al-muʾallif",
+    "risālaŧ al-muʾallif", "NODATA", "nodata", "NA", "n/a",
+    "تاريخ", "مصدر", "unkown", "unknown",
+    }
 
 class OpenITIParser:
     def __init__(self , raw_data_dir: str , output_dir: str):
@@ -24,8 +33,60 @@ class OpenITIParser:
         return sorted(text_files)
 
 
-    def load_meta_data(self , text_file: Path) -> dict:
-        return {}
+    def _is_placeholder(self, value: str) -> bool:
+        v = value.strip()
+        if not v or v in {".", "-", "–", "—"}:
+            return True
+        return any(marker.lower() in v.lower() for marker in PLACEHOLDER_MARKERS)
+
+    def _parse_yml(self, yml_path: Path) -> dict:
+        if not yml_path.exists():
+            return {}
+        try:
+            raw = yaml.safe_load(yml_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            return {}
+        return {
+            k: v for k, v in raw.items()
+            if isinstance(v, str) and not self._is_placeholder(v)
+        }
+
+
+    def load_meta_data(self, text_file: Path) -> dict:
+        # 0672JalalDinRumi.Diwan.Shamela0023734-ara1
+        # author_id = 0672JalalDinRumi
+        # book_id   = 0672JalalDinRumi.Diwan
+        # version_id = stem 
+        stem = text_file.stem  
+        parts = stem.split(".")
+        author_id = parts[0] if parts else stem
+        author_name = author_id.lstrip(string.digits)
+        book_id = ".".join(parts[:2]) if len(parts) >= 2 else stem
+
+        base = text_file.parent
+
+        author_yml = base / f"{author_id}.yml"
+        book_yml   = base / f"{book_id}.yml"
+        version_yml = base / f"{stem}.yml"
+
+
+        meta = {}
+        meta.update(self._parse_yml(author_yml))
+        meta.update(self._parse_yml(book_yml))
+        meta.update(self._parse_yml(version_yml))
+
+        # normalize 
+        return {
+            "author_id":     author_id,
+            "book_id":       book_id,
+            "version_id":    stem,
+            "author_name":   author_name,
+            "book_title":    meta.get("title_ar") or meta.get("title") or stem,
+            "language_hint": meta.get("language") or meta.get("lang"),
+            "related":       meta.get("RELATED") or meta.get("related"),
+            **{k: v for k, v in meta.items()
+            if k not in {"author_name_ar","author_name","title_ar","title","language","lang","RELATED","related"}},
+        }
 
     def extract_raw_text(self , text_file: Path) -> str:
         try:
@@ -63,11 +124,7 @@ class OpenITIParser:
                 source_path=str(text_file),
                 chunk_index=ix,
                 text=chunk,
-                raw_text=raw_text,
-                section_title=None,
-                page_ref=None,
                 language_hint=metadata.get("language_hint"),
-                genre_hint=metadata.get("genre_hint"),
             )
             records.append(record)
         

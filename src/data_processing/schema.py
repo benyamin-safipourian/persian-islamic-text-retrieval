@@ -11,9 +11,6 @@ class ChunkRecord:
     version_id: str
     source_path: str
     chunk_index: int
-    text: str # after cleaning and normalizing
-    raw_text: str # before cleaning and normalizing
-    section_title: Optional[str] = None # heading
-    page_ref: Optional[str] = None # page number
+    text: str
     language_hint: Optional[str] = None 
-    genre_hint: Optional[str] = None # poetry or prose or ...
+    related_works: Optional[str] = None
