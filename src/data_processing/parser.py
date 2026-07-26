@@ -131,12 +131,53 @@ class OpenITIParser:
 
 
 
-    def clean_text(self , raw_text: str) -> str:
-        return raw_text
-    
+    def clean_text_poetry(self , raw_text: str) -> str:
+        #Remove OpenITI metadata header block, return only the body text.
+        text = re.sub(
+            r'^.*?#META#Header#End#\s*',
+            '',
+            raw_text,
+            count=1,
+            flags=re.DOTALL
+        )
+        #Strip ~~ from PageV tags
+        text = re.sub(r'~~(PageV\d+P\d+)', r'\1', text)
+        #Join only when ~~ is followed by Persian/Arabic char (actual line-wrap)
+        text = re.sub(r'\n~~(?=[\u0600-\u06FF])', ' ', text)
+        #Remove remaining standalone ~~ lines
+        text = re.sub(r'\n?~~\n?', '\n', text)
+        #Remove ms noise markers
+        text = re.sub(r'\bms\d+\b', '', text)
+
+        return text.strip()
+
+
+    def clean_text_prose(self , text: str) -> str:
+        text = re.sub(
+            r'^.*?#META#Header#End#\s*',
+            '',
+            text,
+            count=1,
+            flags=re.DOTALL
+        )
+        text = re.sub(r'!\[image filename\]\(\./[^)]+\.png\)', '', text)
+        #Remove section/paragraph markers (must run while line boundaries are intact)
+        text = re.sub(r'^#{1,3}\s*\|?\s*', '', text, flags=re.MULTILINE)
+        #Strip ~~ from PageV tags (keep metadata)
+        text = re.sub(r'~~(PageV\d+P\d+)', r'\1', text)
+        #Join ALL ~~ continuations with space
+        text = re.sub(r'\n~~', ' ', text)
+        #Remove ms noise markers
+        text = re.sub(r'\bms\d+\b', '', text)
+
+        return text.strip()
+
 
 
     def normalize_text(self, text: str) -> str:
+        text = re.sub(r'[ \t]+', ' ', text)
+        text = re.sub(r'\n{3,}', '\n\n', text)
+
         return text
 
 
@@ -156,11 +197,13 @@ class OpenITIParser:
         strategy = get_strategy(text_file.stem)
 
         raw_text = self.extract_raw_text(text_file)
-        clean_text = self.clean_text(raw_text)
-        normalized_text = self.normalize_text(clean_text)
         if strategy == "poetry":
+            clean_text = self.clean_text_poetry(raw_text)
+            normalized_text = self.normalize_text(clean_text)   
             chunks = self.chunk_poetry(normalized_text)
         else:
+            clean_text = self.clean_text_prose(raw_text)
+            normalized_text = self.normalize_text(clean_text)   
             chunks = self.chunk_prose(normalized_text)
 
 
