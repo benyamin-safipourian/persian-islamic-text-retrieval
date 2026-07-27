@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "camel-tools>=1.6.0",
     "fastapi>=0.139.2",
     "hazm>=0.12.1",
     "pandas>=3.0.5",
