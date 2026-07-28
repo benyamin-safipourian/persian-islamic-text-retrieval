@@ -33,7 +33,7 @@ def init_doc_store(db_path: Path):
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS docs (
-            chunk_id TEXT PRIMARY KEY, 
+            text_uid TEXT PRIMARY KEY, 
             full_text TEXT
         )
     """)
@@ -65,13 +65,14 @@ def build_index(jsonl_path: Path, qdrant_path: str = "data/qdrant_db", db_path: 
 
     # Streaming
     for batch in tqdm(batched_records(iter_jsonl(jsonl_path), batch_size), desc="Indexing"):
-        full_texts = [(r["chunk_id"], r["text"]) for r in batch]
+        full_texts = [(r["text_uid"], r["text"]) for r in batch]
         cursor.executemany("INSERT OR REPLACE INTO docs VALUES (?, ?)", full_texts)
         
         # creating payload whithout chunk text
         payloads = []
         for r in batch:
             payload = {
+                "text_uid": r["text_uid"],
                 "chunk_id": r["chunk_id"],
                 "author_id": r.get("author_id"),
                 "author_name": r.get("author_name"),

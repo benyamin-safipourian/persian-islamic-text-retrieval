@@ -4,7 +4,7 @@ from qdrant_client import QdrantClient
 from .embedder import embed_query 
 from qdrant_client import models
 from .reranker import Reranker
-
+from src.data_processing.parser import OpenITIParser
 
 COLLECTION = "corpus"
 
@@ -21,6 +21,7 @@ class Retriever:
         self.conn = sqlite3.connect(db_path)
         self.conn.row_factory = sqlite3.Row 
         self.reranker = Reranker()
+        self.parser = OpenITIParser(raw_data_dir=".", output_dir=".")
 
     def search(self, query: str, top_k: int = 5, initial_k: int = 30) -> list[dict]:
         """
@@ -34,7 +35,9 @@ class Retriever:
             list[dict]: A list of dictionaries, each containing the score, 
                         payload (metadata + snippet), and the full text of a relevant document.
         """
-        query_vector = embed_query(query)
+        normalized_query = self.parser.normalize_text(query)
+        query_vector = embed_query(normalized_query)
+
 
         try:
             search_result = self.client.query_points(
@@ -52,11 +55,11 @@ class Retriever:
         cursor = self.conn.cursor()
 
         for hit in hits:
-            if not hit.payload or "chunk_id" not in hit.payload:
+            if not hit.payload or "text_uid" not in hit.payload:
                 continue
 
-            chunk_id = hit.payload["chunk_id"]
-            cursor.execute("SELECT full_text FROM docs WHERE chunk_id=?", (str(chunk_id),))
+            chunk_id = hit.payload["text_uid"]
+            cursor.execute("SELECT full_text FROM docs WHERE text_uid=?", (str(chunk_id),))
             row = cursor.fetchone()
             full_text = row["full_text"] if row else None
 

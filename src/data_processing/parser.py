@@ -245,6 +245,8 @@ class OpenITIParser:
     def build_records(self , text_file: Path) -> List[ChunkRecord]:
         metadata = self.load_meta_data(text_file)
         strategy = get_strategy(text_file.stem)
+        version_id = metadata.get("version_id", text_file.stem)
+
         print(f"File: {text_file.name} | Strategy: {strategy}")
         raw_text = self.extract_raw_text(text_file)
 
@@ -262,12 +264,13 @@ class OpenITIParser:
             records = []
             for ix , chunk in  enumerate(chunks):
                 record = ChunkRecord(
+                    text_uid=f"{version_id}:{strategy}:{ix}",
                     chunk_id=f"{text_file.stem}_{ix}",
                     author_id=metadata.get("author_id" , ""),
                     author_name=metadata.get("author_name" , ""),
                     book_id=metadata.get("book_id" , text_file.stem),
                     book_title=metadata.get("book_title" , text_file.stem),
-                    version_id=metadata.get("version_id" , text_file.stem),
+                    version_id=version_id,
                     source_path=str(text_file),
                     chunk_index=ix,
                     text=chunk,
@@ -283,6 +286,7 @@ class OpenITIParser:
             for ix, (page_id, chunk_text) in enumerate(chunks):
                 normalized_chunk = self.normalize_text(chunk_text)
                 record = ChunkRecord(
+                    text_uid=f"{version_id}:{strategy}:{ix}",
                     chunk_id=f"{text_file.stem}_{page_id}_{ix}",
                     author_id=metadata.get("author_id", ""),
                     author_name=metadata.get("author_name", ""),

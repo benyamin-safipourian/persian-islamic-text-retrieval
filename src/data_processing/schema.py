@@ -3,6 +3,7 @@ from typing import Optional
 
 @dataclass
 class ChunkRecord:
+    text_uid: str
     chunk_id: str
     author_id: str
     author_name: str
