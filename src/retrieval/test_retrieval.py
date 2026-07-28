@@ -11,13 +11,13 @@ sqlite_db_path = r"data/docs.db"
 retriever = Retriever(qdrant_path=qdrant_db_path , db_path=sqlite_db_path)
 
 
-query = "جستجو درباره یک متن مذهبی یا ادبی" 
+query = " دل سیر نشد از کم و از بیش تو را ٪~٪ با‌ان که منازل است در پیش تو را\n# ۲ عذرت نپذیرند گه مرگ از انک ٪~٪ بسیار بگفته‌اند در پیش تو را\nPageV " 
 results = retriever.search(query, top_k=3)
 
 
 for i, res in enumerate(results):
     print(f"--- chunk : {i+1} ---")
-    print(f"Score: {res['score']}")
+    print(f"Dense Score: {res.get('dense_score', 'N/A')} | Rerank Score: {res.get('rerank_score', 'N/A')}")
     print(f"Chunk ID: {res['chunk_id']}")
     print(f"Snippet: {res['snippet']}")
     print(f"Full text length: {len(res['full_text'])}")

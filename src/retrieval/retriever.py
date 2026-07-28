@@ -3,6 +3,7 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from .embedder import embed_query 
 from qdrant_client import models
+from .reranker import Reranker
 
 
 COLLECTION = "corpus"
@@ -19,8 +20,9 @@ class Retriever:
         self.client = QdrantClient(path=qdrant_path)
         self.conn = sqlite3.connect(db_path)
         self.conn.row_factory = sqlite3.Row 
+        self.reranker = Reranker()
 
-    def search(self, query: str, top_k: int = 5) -> list[dict]:
+    def search(self, query: str, top_k: int = 5, initial_k: int = 30) -> list[dict]:
         """
         Searches for relevant documents based on a query.
 
@@ -46,36 +48,32 @@ class Retriever:
             print(f"Error during Qdrant search: {e}")
             return []
 
-        results = []
+        candidates = []
+        cursor = self.conn.cursor()
+
         for hit in hits:
             if not hit.payload or "chunk_id" not in hit.payload:
-                print(f"Warning: Hit with score {hit.score} has no payload or chunk_id.")
                 continue
 
             chunk_id = hit.payload["chunk_id"]
-            
-            try:
-                cursor = self.conn.cursor()
-                cursor.execute("SELECT full_text FROM docs WHERE chunk_id=?", (str(chunk_id),))
-                row = cursor.fetchone()
+            cursor.execute("SELECT full_text FROM docs WHERE chunk_id=?", (str(chunk_id),))
+            row = cursor.fetchone()
+            full_text = row["full_text"] if row else None
 
-                full_text = row["full_text"] if row else None
+            if not full_text:
+                continue
 
-                if full_text:
-                    # score + metadata
-                    result_data = {
-                        "score": hit.score,
-                        **hit.payload,  # other meta datas
-                        "full_text": full_text
-                    }
-                    results.append(result_data)
-                else:
-                    print(f"Warning: Full text not found in doc store for chunk_id: {chunk_id}")
-            
-            except Exception as e:
-                print(f"Error fetching full text for chunk_id {chunk_id} from SQLite: {e}")
+            candidates.append({
+                "dense_score": hit.score,
+                **hit.payload,
+                "full_text": full_text
+            })
 
-        return results
+        if not candidates:
+            return []
+
+        reranked = self.reranker.rerank(query, candidates, top_k=top_k)
+        return reranked
 
     def close(self):
         """Closes the SQLite database connection."""
