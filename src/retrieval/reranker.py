@@ -1,7 +1,7 @@
 from sentence_transformers import CrossEncoder
 
 class Reranker:
-    def __init__(self, model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"):
+    def __init__(self, model_name: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"):
         self.model = CrossEncoder(model_name)
 
     def rerank(self, query: str, candidates: list[dict], top_k: int = 5) -> list[dict]:

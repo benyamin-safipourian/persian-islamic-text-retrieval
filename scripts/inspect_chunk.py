@@ -1,12 +1,12 @@
 import sqlite3
 from qdrant_client import QdrantClient
 
-QDRANT_PATH = "data/qdrant_db"   
-SQLITE_PATH = "data/docs.db"     
+qdrant_db_path = r"data/qdrant_db"
+sqlite_db_path = r"data/docs.db"  
 COLLECTION  = "corpus"          
 
-qdrant = QdrantClient(path=QDRANT_PATH)
-conn = sqlite3.connect(SQLITE_PATH)
+qdrant = QdrantClient(path=qdrant_db_path)
+conn = sqlite3.connect(sqlite_db_path)
 
 
 points, _ = qdrant.scroll(
@@ -22,20 +22,20 @@ if not points:
     raise SystemExit
 
 point = points[0]
-chunk_id = point.payload["chunk_id"]
+text_uid = point.payload["text_uid"]
 
 print("=== Qdrant ===")
 print("point.id :", point.id)
 print("payload  :", point.payload)
 
 row = conn.execute(
-    "SELECT chunk_id, full_text FROM docs WHERE chunk_id = ?",
-    (chunk_id,),
+    "SELECT text_uid, full_text FROM docs WHERE text_uid = ?",
+    (text_uid,),
 ).fetchone()
 
 print("\n=== SQLite ===")
 if row:
-    print("chunk_id :", row[0])
+    print("text_uid :", row[0])
     print("full_text:", row[1][:300], "...")
 else:
     print("chunk id not foumd!")

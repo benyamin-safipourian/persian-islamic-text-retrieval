@@ -43,7 +43,7 @@ class Retriever:
             search_result = self.client.query_points(
                 collection_name=COLLECTION,
                 query=query_vector,
-                limit=top_k,
+                limit=initial_k,
                 with_payload=True 
             )
             hits = search_result.points

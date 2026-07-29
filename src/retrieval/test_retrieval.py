@@ -12,7 +12,7 @@ retriever = Retriever(qdrant_path=qdrant_db_path , db_path=sqlite_db_path)
 
 
 query = " nگفت من دایستم که مرا برفعل او ثواب دهند، پس نخواستم که مرا ازو خیری رسد، و او را ازمن شری رسد. " 
-results = retriever.search(query, top_k=3)
+results = retriever.search(query, top_k=3 , initial_k=30)
 
 
 for i, res in enumerate(results):
