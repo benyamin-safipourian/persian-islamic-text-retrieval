@@ -2,7 +2,17 @@ from sentence_transformers import CrossEncoder
 
 class Reranker:
     def __init__(self, model_name: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"):
-        self.model = CrossEncoder(model_name)
+        self.model_name = model_name
+        self.model = None
+        self.is_available = False
+
+        try:
+            self.model = CrossEncoder(model_name)
+            self.is_available = True
+        except Exception as e:
+            print(f"[WARN] Failed to load reranker '{model_name}': {e}")
+            self.model = None
+            self.is_available = False
 
     def rerank(self, query: str, candidates: list[dict], top_k: int = 5) -> list[dict]:
         """

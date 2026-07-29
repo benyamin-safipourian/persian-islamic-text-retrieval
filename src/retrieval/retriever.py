@@ -9,7 +9,7 @@ from src.data_processing.parser import OpenITIParser
 COLLECTION = "corpus"
 
 class Retriever:
-    def __init__(self, qdrant_path: str = "data/qdrant", db_path: str = "data/docs.db"):
+    def __init__(self, qdrant_path: str = "data/qdrant_db", db_path: str = "data/docs.db"):
         """
         Initializes the Retriever.
 
@@ -58,24 +58,26 @@ class Retriever:
             if not hit.payload or "text_uid" not in hit.payload:
                 continue
 
-            chunk_id = hit.payload["text_uid"]
-            cursor.execute("SELECT full_text FROM docs WHERE text_uid=?", (str(chunk_id),))
+            text_uid = hit.payload["text_uid"]
+            cursor.execute("SELECT full_text FROM docs WHERE text_uid=?", (str(text_uid),))
             row = cursor.fetchone()
             full_text = row["full_text"] if row else None
 
             if not full_text:
                 continue
 
-            candidates.append({
-                "dense_score": hit.score,
-                **hit.payload,
-                "full_text": full_text
-            })
+            candidates.append(
+                {
+                    "dense_score": float(hit.score),
+                    **hit.payload,
+                    "full_text": full_text
+                }
+            )
 
         if not candidates:
             return []
 
-        reranked = self.reranker.rerank(query, candidates, top_k=top_k)
+        reranked = self.reranker.rerank(normalized_query, candidates, top_k=top_k)
         return reranked
 
     def close(self):

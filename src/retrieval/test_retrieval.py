@@ -11,7 +11,7 @@ sqlite_db_path = r"data/docs.db"
 retriever = Retriever(qdrant_path=qdrant_db_path , db_path=sqlite_db_path)
 
 
-query = " nگفت من دایستم که مرا برفعل او ثواب دهند، پس نخواستم که مرا ازو خیری رسد، و او را ازمن شری رسد. " 
+query = " ای پریشان کرده عمدا زلف عنبربیز را ٪~٪ بر دل من دشنه داده غمزه خونریز را " 
 results = retriever.search(query, top_k=3 , initial_k=30)
 
 
