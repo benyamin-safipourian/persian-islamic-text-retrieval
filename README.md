@@ -1,6 +1,6 @@
- Persian-Islamic Text Retrieval
+# Persian-Islamic Text Retrieval
 
-A semantic retrieval system for Persian/Islamic texts (OpenITI-style corpus).  
+is a semantic retrieval system for Persian/Islamic texts (OpenITI-style corpus).  
 It uses a two-stage pipeline:
 
 1. **Dense retrieval** with multilingual E5 embeddings + Qdrant
