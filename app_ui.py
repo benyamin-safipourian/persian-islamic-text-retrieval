@@ -72,7 +72,7 @@ def search_texts(query: str, top_k: int):
                [gr.update(visible=True, value=str(e))] + [gr.update(visible=False) for _ in range(4)]
 
 # Define the UI (with RTL styling support)
-with gr.Blocks(title="Retrieval System", css=".gradio-container {direction: rtl;}") as demo:
+with gr.Blocks(title="Persian-Islamic Text Retrieval", css=".gradio-container {direction: rtl;}") as demo:
     gr.Markdown("# 🔍 Persian/Islamic Text Retrieval System")
     
     status_box = gr.Textbox(

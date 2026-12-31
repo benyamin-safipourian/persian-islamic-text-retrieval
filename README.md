@@ -1,6 +1,6 @@
 # Persian-Islamic Text Retrieval
 
-is a semantic retrieval system for Persian/Islamic texts (OpenITI-style corpus).  
+A semantic retrieval system for Persian/Islamic texts (OpenITI-style corpus).  
 It uses a two-stage pipeline:
 
 1. **Dense retrieval** with multilingual E5 embeddings + Qdrant
@@ -65,53 +65,58 @@ You should place text files and related `.yml` metadata files in that folder hie
 ## 4) Build the Index
 
 ### Step A: Parse raw data into chunk records
-bash
+```bash
 python src/data_processing/testparser.py
+```
 Output:
 - `data/processed/chunk_records.jsonl`
 
 ### Step B: Build vector + document index
-
+```bash
 python scripts/build_index.py
+```
 Outputs:
 - Qdrant local DB: `data/qdrant_db/`
 - SQLite doc store: `data/docs.db`
 
 ### Optional: Verify index
-
+```bash
 python scripts/verify_index.py
+```
 
 ---
 
 ## 5) Start the API
 
-
-uvicorn src.api.main:app --reload --host 127.0.0.1 --port 8000
 ```bash
+uvicorn src.api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
 Health check:
-- GET /health
+- `GET /health`
 
 Search endpoint:
-- POST /search
+- `POST /search`
 
-```
 ---
 
 ## 6) Example API Requests
-```bash
-### Health
 
+### Health
+```bash
 curl http://127.0.0.1:8000/health
+```
 
 ### Search
-
+```bash
 curl -X POST http://127.0.0.1:8000/search \
   -H "Content-Type: application/json" \
   -d '{
-"query": "ای پریشان کرده عمدا زلف عنبربیز را",
-"top_k": 3,
-"initial_k": 30
+    "query": "ای پریشان کرده عمدا زلف عنبربیز را",
+    "top_k": 3,
+    "initial_k": 30
   }'
+```
 
 Example response fields:
 - `text_uid`, `chunk_id`
@@ -119,10 +124,7 @@ Example response fields:
 - `snippet`
 - `dense_score`, `rerank_score`
 
-```
-
 ---
-
 
 ## 7) Assumptions & Known Limitations
 
