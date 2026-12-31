@@ -1,5 +1,7 @@
 # Persian-Islamic Text Retrieval
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![API](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white) ![Vector_DB](https://img.shields.io/badge/Vector_DB-Qdrant-DC244C) ![License](https://img.shields.io/badge/License-MIT-green)
+
 A semantic retrieval system for Persian/Islamic texts (OpenITI-style corpus).  
 It uses a two-stage pipeline:
 
@@ -9,6 +11,10 @@ It uses a two-stage pipeline:
 Full chunk text is stored in SQLite, while vector search metadata/snippets are stored in Qdrant.
 
 ---
+
+## Architecture
+
+![Architecture: ingest, index and ask](architecture.svg)
 
 ## 1) Project Overview
 

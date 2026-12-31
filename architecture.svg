@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7d8590"/></marker></defs>
+<rect width="960" height="520" rx="16" fill="#0d1117"/>
+<text x="40" y="44" font-size="13" fill="#388bfd" font-weight="700" text-anchor="start">INGEST</text>
+<rect x="40" y="62" width="190" height="72" rx="12" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
+<text x="135" y="93" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">OpenITI texts</text>
+<text x="135" y="115" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">text + yml metadata</text>
+<rect x="270" y="62" width="190" height="72" rx="12" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
+<text x="365" y="93" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Parse</text>
+<text x="365" y="115" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">normalize Persian text</text>
+<rect x="500" y="62" width="190" height="72" rx="12" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
+<text x="595" y="93" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Chunk records</text>
+<text x="595" y="115" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">JSONL</text>
+<rect x="730" y="62" width="190" height="72" rx="12" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
+<text x="825" y="93" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Build index</text>
+<text x="825" y="115" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">E5 embeddings</text>
+<text x="40" y="214" font-size="13" fill="#a371f7" font-weight="700" text-anchor="start">INDEX</text>
+<rect x="270" y="232" width="190" height="72" rx="12" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+<text x="365" y="263" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Qdrant</text>
+<text x="365" y="285" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">vectors + snippets</text>
+<rect x="500" y="232" width="190" height="72" rx="12" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+<text x="595" y="263" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">SQLite</text>
+<text x="595" y="285" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">full chunk text</text>
+<text x="40" y="384" font-size="13" fill="#3fb950" font-weight="700" text-anchor="start">ASK</text>
+<rect x="40" y="402" width="190" height="72" rx="12" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="135" y="433" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Query</text>
+<text x="135" y="455" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">API or Gradio UI</text>
+<rect x="270" y="402" width="190" height="72" rx="12" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="365" y="433" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Dense search</text>
+<text x="365" y="455" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">E5 + Qdrant</text>
+<rect x="500" y="402" width="190" height="72" rx="12" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="595" y="433" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Rerank</text>
+<text x="595" y="455" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">cross-encoder</text>
+<rect x="730" y="402" width="190" height="72" rx="12" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="825" y="433" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="middle">Top passages</text>
+<text x="825" y="455" font-size="12" fill="#8b949e" font-weight="400" text-anchor="middle">with author and book</text>
+<path d="M230 98H270" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M230 438H270" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M460 98H500" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M460 438H500" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M690 98H730" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M690 438H730" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M825 134V176Q825 188 813 188H377Q365 188 365 200V232" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M825 134V176Q825 188 813 188H607Q595 188 595 200V232" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M365 304V402" fill="none" stroke="#7d8590" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M595 304V340Q595 352 583 352H377Q365 352 365 364" fill="none" stroke="#7d8590" stroke-width="1.6"/>
+</svg>
